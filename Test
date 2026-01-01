@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Daily Pushup Tracker</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      padding: 20px;
+      max-width: 500px;
+      margin: auto;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .card {
+      background: #020617;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+    }
+
+    input {
+      background: #020617;
+      color: #e5e7eb;
+      border: 1px solid #1e293b;
+    }
+
+    button {
+      background: #22c55e;
+      color: #020617;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .stat {
+      font-size: 18px;
+      margin: 6px 0;
+    }
+
+    ul {
+      padding-left: 18px;
+    }
+
+    li {
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: #cbd5f5;
+    }
+  </style>
+</head>
+<body>
+
+<h1>💪 Pushup Tracker</h1>
+
+<div class="card">
+  <strong>Log Today</strong>
+  <input type="number" id="sets" placeholder="Sets (e.g. 5)" />
+  <input type="number" id="reps" placeholder="Reps per set (e.g. 15)" />
+  <button onclick="logWorkout()">Save Workout</button>
+</div>
+
+<div class="card">
+  <strong>Stats</strong>
+  <div class="stat">Today: <span id="todayTotal">0</span></div>
+  <div class="stat">Last 7 Days: <span id="weekTotal">0</span></div>
+  <div class="stat">All Time: <span id="allTimeTotal">0</span></div>
+</div>
+
+<div class="card">
+  <strong>History</strong>
+  <ul id="history"></ul>
+</div>
+
+<script>
+  const STORAGE_KEY = "pushupData";
+
+  function loadData() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  }
+
+  function saveData(data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function logWorkout() {
+    const sets = parseInt(document.getElementById("sets").value);
+    const reps = parseInt(document.getElementById("reps").value);
+
+    if (!sets || !reps) return alert("Enter sets and reps");
+
+    const total = sets * reps;
+    const date = new Date().toISOString().slice(0, 10);
+
+    const data = loadData();
+    data.push({ date, sets, reps, total });
+    saveData(data);
+
+    document.getElementById("sets").value = "";
+    document.getElementById("reps").value = "";
+
+    render();
+  }
+
+  function render() {
+    const data = loadData();
+    const today = new Date().toISOString().slice(0, 10);
+
+    let todayTotal = 0;
+    let weekTotal = 0;
+    let allTimeTotal = 0;
+
+    const history = document.getElementById("history");
+    history.innerHTML = "";
+
+    data.forEach(entry => {
+      allTimeTotal += entry.total;
+
+      if (entry.date === today) todayTotal += entry.total;
+
+      const daysAgo = (new Date() - new Date(entry.date)) / 86400000;
+      if (daysAgo <= 7) weekTotal += entry.total;
+
+      const li = document.createElement("li");
+      li.textContent = `${entry.date}: ${entry.sets} × ${entry.reps} = ${entry.total}`;
+      history.prepend(li);
+    });
+
+    document.getElementById("todayTotal").textContent = todayTotal;
+    document.getElementById("weekTotal").textContent = weekTotal;
+    document.getElementById("allTimeTotal").textContent = allTimeTotal;
+  }
+
+  render();
+</script>
+
+</body>
+</html>
